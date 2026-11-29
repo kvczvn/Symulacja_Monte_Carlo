@@ -82,7 +82,6 @@ int main(int argc, char** argv) {
         if (cmd == "help" || cmd == "--help" || cmd == "-h") { printHelp(); return 0; }
         const CliOptions opt(argc, argv, 2);
         if (cmd == "live") return runLive(opt);
-        if (cmd == "mc") return runMonteCarlo(opt);
         throw mcx::ConfigError("Nieznana komenda: " + cmd);
     } catch (const mcx::SimulationError& e) {
         std::cout << "\033[?25h";
