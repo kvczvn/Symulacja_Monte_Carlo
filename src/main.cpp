@@ -7,7 +7,6 @@
 #include <thread>
 #include "mcx/Exceptions.hpp"
 #include "mcx/Factory.hpp"
-#include "mcx/MonteCarlo.hpp"
 #include "mcx/Observers.hpp"
 
 namespace {
