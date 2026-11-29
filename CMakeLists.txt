@@ -21,6 +21,7 @@ add_library(mcx STATIC
   src/Trader.cpp
   src/Simulation.cpp
   src/Factory.cpp
+  src/Observers.cpp
 )
 target_include_directories(mcx PUBLIC include)
 target_link_libraries(mcx PUBLIC Threads::Threads)
@@ -29,6 +30,10 @@ if(MSVC)
 else()
   target_compile_options(mcx PUBLIC -Wall -Wextra -Wpedantic)
 endif()
+
+add_executable(mcx_app src/main.cpp)
+set_target_properties(mcx_app PROPERTIES OUTPUT_NAME mcx)
+target_link_libraries(mcx_app PRIVATE mcx)
 
 enable_testing()
 add_executable(mcx_tests tests/test_main.cpp)
