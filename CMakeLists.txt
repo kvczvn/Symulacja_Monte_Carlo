@@ -31,6 +31,10 @@ else()
   target_compile_options(mcx PUBLIC -Wall -Wextra -Wpedantic)
 endif()
 
+add_executable(mcx_app src/main.cpp)
+set_target_properties(mcx_app PROPERTIES OUTPUT_NAME mcx)
+target_link_libraries(mcx_app PRIVATE mcx)
+
 enable_testing()
 add_executable(mcx_tests tests/test_main.cpp)
 target_link_libraries(mcx_tests PRIVATE mcx)
