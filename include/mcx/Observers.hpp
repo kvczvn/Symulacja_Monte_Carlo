@@ -25,4 +25,16 @@ private:
     RingBuffer<double> indexHistory_;
 };
 
+class CsvLogger final : public SimulationObserver {
+public:
+    explicit CsvLogger(const std::string& path);
+    void onTick(const Simulation& sim) override;
+    void onFinish(const Simulation&) override { file_.flush(); }
+
+private:
+    std::ofstream file_;
+    bool headerWritten_ = false;
+};
+
+
 }  // namespace mcx
