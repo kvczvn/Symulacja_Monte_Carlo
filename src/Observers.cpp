@@ -143,5 +143,20 @@ CsvLogger::CsvLogger(const std::string& path) : file_(path) {
     if (!file_) throw ConfigError("Nie mozna otworzyc pliku CSV: " + path);
 }
 
+void CsvLogger::onTick(const Simulation& sim) {
+    const Market& m = sim.market();
+    if (!headerWritten_) {
+        file_ << "tick,MCX5";
+        for (const Stock* s : m.stocks()) file_ << ',' << s->ticker();
+        for (const auto& t : sim.traders()) file_ << ",\"" << t->name() << '"';
+        file_ << '\n';
+        headerWritten_ = true;
+    }
+    file_ << sim.tick() << ',' << m.index()->price();
+    for (const Stock* s : m.stocks()) file_ << ',' << s->price();
+    for (const auto& t : sim.traders()) file_ << ',' << t->portfolio().totalValue(m);
+    file_ << '\n';
+}
+
 
 }  // namespace mcx
