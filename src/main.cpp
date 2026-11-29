@@ -7,6 +7,7 @@
 #include <thread>
 #include "mcx/Exceptions.hpp"
 #include "mcx/Factory.hpp"
+#include "mcx/MonteCarlo.hpp"
 #include "mcx/Observers.hpp"
 
 namespace {
@@ -47,6 +48,8 @@ void printHelp() {
         "Uzycie:\n"
         "  mcx live [--ticks N] [--delay MS] [--seed S] [--csv plik] [--no-color] [--no-events]\n"
         "      Gielda na zywo w terminalu. --ticks 0 = bez konca, Ctrl+C konczy.\n"
+        "  mcx mc   [--runs N] [--ticks N] [--seed S] [--threads T] [--csv plik] [--no-events]\n"
+        "      Symulacja Monte Carlo: N niezaleznych przebiegow + statystyki i VaR.\n"
         "  mcx help\n";
 }
 
@@ -70,6 +73,29 @@ int runLive(const CliOptions& opt) {
     return 0;
 }
 
+int runMonteCarlo(const CliOptions& opt) {
+    mcx::SimulationConfig cfg = mcx::SimulationConfig::defaults();
+    cfg.enableEvents = !opt.has("no-events");
+    const auto runs = static_cast<std::size_t>(opt.getInt("runs", 1000));
+    const auto ticks = static_cast<std::size_t>(opt.getInt("ticks", 252));
+    const auto seed = static_cast<std::uint64_t>(opt.getInt("seed", 12345));
+    const unsigned hw = std::max(1u, std::thread::hardware_concurrency());
+    const auto threads = static_cast<unsigned>(opt.getInt("threads", hw));
+
+    std::cout << "Liczenie " << runs << " przebiegow na " << threads << " watkach...\n";
+    const auto t0 = std::chrono::steady_clock::now();
+    mcx::MonteCarloEngine engine(cfg, runs, ticks, seed, threads);
+    const mcx::MonteCarloResult result = engine.run();
+    const double secs = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
+
+    mcx::printReport(std::cout, result, cfg, ticks);
+    std::cout << "Czas obliczen: " << secs << " s\n";
+    if (opt.has("csv")) {
+        mcx::exportCsv(opt.get("csv", "mc.csv"), result);
+        std::cout << "Zapisano: " << opt.get("csv", "mc.csv") << '\n';
+    }
+    return 0;
+}
 
 }  // namespace
 
@@ -79,6 +105,7 @@ int main(int argc, char** argv) {
         if (cmd == "help" || cmd == "--help" || cmd == "-h") { printHelp(); return 0; }
         const CliOptions opt(argc, argv, 2);
         if (cmd == "live") return runLive(opt);
+        if (cmd == "mc") return runMonteCarlo(opt);
         throw mcx::ConfigError("Nieznana komenda: " + cmd);
     } catch (const mcx::SimulationError& e) {
         std::cout << "\033[?25h";
