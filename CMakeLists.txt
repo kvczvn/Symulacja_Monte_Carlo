@@ -22,6 +22,7 @@ add_library(mcx STATIC
   src/Simulation.cpp
   src/Factory.cpp
   src/Observers.cpp
+  src/MonteCarlo.cpp
 )
 target_include_directories(mcx PUBLIC include)
 target_link_libraries(mcx PUBLIC Threads::Threads)
