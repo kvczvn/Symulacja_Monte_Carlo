@@ -177,6 +177,16 @@ TEST(crash_event_lowers_prices) {
     CHECK(m.stock("AAA").history().back() == m.stock("AAA").price());
 }
 
+TEST(summarize_known_values) {
+    const Summary s = summarize({1, 2, 3, 4, 5});
+    CHECK(s.n == 5);
+    CHECK(std::abs(s.mean - 3.0) < 1e-12);
+    CHECK(std::abs(s.p50 - 3.0) < 1e-12);
+    CHECK(std::abs(s.stddev - std::sqrt(2.5)) < 1e-12);
+    CHECK(s.min == 1 && s.max == 5);
+    CHECK_THROWS(summarize({}), SimulationError);
+}
+
 TEST(factory_rejects_unknown_model) {
     StockSpec bad{"X", 10.0, "magic", {}};
     CHECK_THROWS(createModel(bad), ConfigError);
