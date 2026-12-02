@@ -36,4 +36,33 @@ Summary summarize(std::vector<double> v) {
     return s;
 }
 
+MonteCarloResult MonteCarloEngine::run(std::atomic<std::size_t>* progress, const std::atomic<bool>* cancel) const {
+    MonteCarloResult res;
+    res.runs = runs_;
+    {   // "próbna" symulacja tylko po to, by poznać klucze (tickery i nazwy traderów)
+        auto probe = buildSimulation(config_, baseSeed_);
+        for (const Stock* s : probe->market().stocks()) res.finalPrices[s->ticker()].assign(runs_, 0.0);
+        for (const auto& t : probe->traders()) res.finalPortfolio[t->name()].assign(runs_, 0.0);
+        res.finalIndex.assign(runs_, 0.0);
+    }
+
+    // Każdy wątek pisze do ROZŁĄCZNYCH indeksów i, więc nie ma wyścigu danych.
+    auto worker = [&](std::size_t first) {
+        for (std::size_t i = first; i < runs_; i += threads_) {
+            auto sim = buildSimulation(config_, baseSeed_ + i);
+            sim->run(ticks_);
+            for (const Stock* s : sim->market().stocks()) res.finalPrices.at(s->ticker())[i] = s->price();
+            for (const auto& t : sim->traders())
+                res.finalPortfolio.at(t->name())[i] = t->portfolio().totalValue(sim->market());
+            res.finalIndex[i] = sim->market().index()->price();
+        }
+    };
+
+    std::vector<std::future<void>> futures;
+    for (unsigned t = 0; t < threads_; ++t) futures.push_back(std::async(std::launch::async, worker, t));
+    for (auto& f : futures) f.get();   // propaguje wyjątki z wątków
+    return res;
+}
+
+
 }

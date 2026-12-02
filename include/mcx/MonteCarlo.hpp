@@ -15,5 +15,26 @@ struct Summary {
 
 Summary summarize(std::vector<double> values);   // rzuca SimulationError dla pustego wektora
 
+struct MonteCarloResult {
+    std::size_t runs = 0;
+    std::map<std::string, std::vector<double>> finalPrices;      // ticker -> cena końcowa w każdym przebiegu
+    std::map<std::string, std::vector<double>> finalPortfolio;   // trader -> wartość końcowa
+    std::vector<double> finalIndex;
+};
+
+class MonteCarloEngine {
+public:
+    MonteCarloEngine(SimulationConfig config, std::size_t runs, std::size_t ticks, std::uint64_t baseSeed,
+                     unsigned threads);
+
+    MonteCarloResult run() const;
+
+private:
+    SimulationConfig config_;
+    std::size_t runs_;
+    std::size_t ticks_;
+    std::uint64_t baseSeed_;
+    unsigned threads_;
+};
 
 }  // namespace mcx
