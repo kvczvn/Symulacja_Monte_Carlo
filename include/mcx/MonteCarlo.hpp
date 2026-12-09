@@ -1,4 +1,6 @@
 #pragma once
+#include <atomic>
+#include <cstddef>
 #include <cstdint>
 #include <iosfwd>
 #include <map>
@@ -27,7 +29,8 @@ public:
     MonteCarloEngine(SimulationConfig config, std::size_t runs, std::size_t ticks, std::uint64_t baseSeed,
                      unsigned threads);
 
-    MonteCarloResult run() const;
+    MonteCarloResult run(std::atomic<std::size_t>* progress = nullptr,
+                         const std::atomic<bool>* cancel = nullptr) const;
 
 private:
     SimulationConfig config_;
@@ -36,5 +39,9 @@ private:
     std::uint64_t baseSeed_;
     unsigned threads_;
 };
+
+void printReport(std::ostream& os, const MonteCarloResult& r, const SimulationConfig& cfg, std::size_t ticks);
+void printHistogram(std::ostream& os, const std::vector<double>& values, int bins = 15, int width = 40);
+void exportCsv(const std::string& path, const MonteCarloResult& r);
 
 }  // namespace mcx
