@@ -36,6 +36,12 @@ Summary summarize(std::vector<double> v) {
     return s;
 }
 
+MonteCarloEngine::MonteCarloEngine(SimulationConfig config, std::size_t runs, std::size_t ticks,
+                                   std::uint64_t baseSeed, unsigned threads)
+    : config_(std::move(config)), runs_(runs), ticks_(ticks), baseSeed_(baseSeed), threads_(std::max(1u, threads)) {
+    if (runs == 0 || ticks == 0) throw ConfigError("MonteCarlo: runs i ticks musza byc > 0");
+}
+
 MonteCarloResult MonteCarloEngine::run(std::atomic<std::size_t>* progress, const std::atomic<bool>* cancel) const {
     MonteCarloResult res;
     res.runs = runs_;
