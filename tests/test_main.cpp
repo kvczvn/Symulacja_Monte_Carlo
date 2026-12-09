@@ -12,6 +12,7 @@
 #include "mcx/Portfolio.hpp"
 #include "mcx/Market.hpp"
 #include "mcx/MarketEvent.hpp"
+#include "mcx/MonteCarlo.hpp"
 #include "mcx/Factory.hpp"
 
 using namespace mcx;
@@ -175,6 +176,34 @@ TEST(crash_event_lowers_prices) {
     crash.apply(m, rng);
     CHECK(m.stock("AAA").price() < 96.0);
     CHECK(m.stock("AAA").history().back() == m.stock("AAA").price());
+}
+
+TEST(summarize_known_values) {
+    const Summary s = summarize({1, 2, 3, 4, 5});
+    CHECK(s.n == 5);
+    CHECK(std::abs(s.mean - 3.0) < 1e-12);
+    CHECK(std::abs(s.p50 - 3.0) < 1e-12);
+    CHECK(std::abs(s.stddev - std::sqrt(2.5)) < 1e-12);
+    CHECK(s.min == 1 && s.max == 5);
+    CHECK_THROWS(summarize({}), SimulationError);
+}
+
+TEST(monte_carlo_result_independent_of_thread_count) {
+    const auto cfg = SimulationConfig::defaults();
+    const auto r1 = MonteCarloEngine(cfg, 24, 60, 42, 1).run();
+    const auto r4 = MonteCarloEngine(cfg, 24, 60, 42, 4).run();
+    CHECK(r1.runs == 24);
+    CHECK(r1.finalIndex == r4.finalIndex);
+    CHECK(r1.finalPrices.at("BETA") == r4.finalPrices.at("BETA"));
+}
+
+TEST(monte_carlo_gbm_mean_matches_theory) {
+    SimulationConfig cfg;
+    cfg.stocks = {{"ONLY", 100.0, "gbm", {{"mu", 0.10}, {"sigma", 0.20}}}};
+    cfg.enableEvents = false;
+    const auto r = MonteCarloEngine(cfg, 4000, 252, 11, 4).run();
+    const double expected = 100.0 * std::exp(0.10 * 1.0);   // 252 dni = 1 rok
+    CHECK(std::abs(summarize(r.finalPrices.at("ONLY")).mean - expected) < 1.5);
 }
 
 TEST(factory_rejects_unknown_model) {
