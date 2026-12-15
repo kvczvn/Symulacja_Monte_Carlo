@@ -22,11 +22,11 @@ Terminal musi obsługiwać UTF-8 i kody ANSI (Linux/macOS: tak; Windows 10+: wł
 
 ## Użycie (konsola)
 ```bash
-./mcx live                           # giełda na żywo (Ctrl+C kończy)
-./mcx live --delay 50 --seed 7       # szybciej, powtarzalnie
-./mcx live --ticks 0 --csv live.csv  # bez końca + zapis do CSV
-./mcx mc --runs 5000 --threads 8     # Monte Carlo: 5000 scenariuszy rocznych
-./mcx mc --no-events --csv mc.csv    # bez krachów/hoss, eksport wyników
+./build/mcx live                           # giełda na żywo (Ctrl+C kończy)
+./build/mcx live --delay 50 --seed 7       # szybciej, powtarzalnie
+./build/mcx live --ticks 0 --csv live.csv  # bez końca + zapis do CSV
+./build/mcx mc --runs 5000 --threads 8     # Monte Carlo: 5000 scenariuszy rocznych
+./build/mcx mc --no-events --csv mc.csv    # bez krachów/hoss, eksport wyników
 ```
 
 ## Architektura
