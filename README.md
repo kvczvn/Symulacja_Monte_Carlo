@@ -2,8 +2,7 @@
 [![CI](https://github.com/kvczvn/Symulacja_Monte_Carlo/actions/workflows/ci.yml/badge.svg)](https://github.com/kvczvn/Symulacja_Monte_Carlo/actions/workflows/ci.yml)
 
 Symulator giełdy w C++17: modele stochastyczne cen, boty-traderzy, **giełda na żywo w terminalu**
-oraz wielowątkowy silnik **Monte Carlo** (statystyki, percentyle, VaR). Projekt pokazuje programowanie obiektowe
-(zob. mapę wymagań w [docs/PLAN.md](docs/PLAN.md)).
+oraz wielowątkowy silnik **Monte Carlo** (statystyki, percentyle, VaR). Projekt pokazuje programowanie obiektowe.
 
 ## Budowanie
 Z CMake:
